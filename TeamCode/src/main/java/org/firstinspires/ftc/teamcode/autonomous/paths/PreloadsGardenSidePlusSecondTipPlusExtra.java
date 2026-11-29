@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.autonomous.paths;
 
 import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -86,7 +87,7 @@ public class PreloadsGardenSidePlusSecondTipPlusExtra extends OpMode {
 
     private void buildSequence(){
         autoSequence = sequential(
-                intakeTransfer.shootCommand,
+//                intakeTransfer.shootCommand,
                 intakeTransfer.intakeArmDownCommand,
                 follow(follower, toFlower1),
                 intakeTransfer.waitUntilFullCommand,
@@ -97,11 +98,11 @@ public class PreloadsGardenSidePlusSecondTipPlusExtra extends OpMode {
                         ),
                         follow(follower, toShoot1)
                 ),
-                intakeTransfer.shootCommand,
+//                intakeTransfer.shootCommand,
                 intakeTransfer.intakeArmDownCommand,
                 follow(follower, toFlower2),
                 intakeTransfer.waitUntilFullCommand,
-                intakeTransfer.shootCommand,
+//                intakeTransfer.shootCommand,
                 parallel(
                         sequential(
                                 waitMs(1500),

@@ -20,12 +20,14 @@ public class IntakeTransfer {
     private static final double FLOWER_RAMP_DOWN_RIGHT = 0;
     private static final double FLOWER_RAMP_UP_LEFT = 0;
     private static final double FLOWER_RAMP_UP_RIGHT = 0.925;
+    private static final double FLOWER_RAMP_SLIGHTLY_UP_LEFT = 0.875;
+    private static final double FLOWER_RAMP_SLIGHTLY_UP_RIGHT = 0.1;
 
     private static final double FLAP_UP = 0.8;
     private static final double FLAP_DOWN = 0.425;
 
     private static final double AUTO_SHOT_LENGTH = 3; // Seconds
-    private static final double AUTO_BALL_WAIT_TIMEOUT = 8; // Seconds
+    private static final double AUTO_BALL_WAIT_TIMEOUT = 2; // Seconds
 
     private static final double DIGITAL_THRESHOLD = 40; // CM-ish
     private static final double MAX_CURRENT = 7.5;
@@ -172,15 +174,23 @@ public class IntakeTransfer {
      * Sets arm servos to up
      */
     public void flowerIntakeArmUp(){
-        flowerServoLeft.setPosition(FLOWER_RAMP_UP_LEFT);
+//        flowerServoLeft.setPosition(FLOWER_RAMP_UP_LEFT);
         flowerServoRight.setPosition(FLOWER_RAMP_UP_RIGHT);
+    }
+
+    /**
+     * Sets arm servos slightly up to not hit on flower
+     */
+    public void flowerIntakeArmSlightlyUp(){
+//        flowerServoLeft.setPosition(FLOWER_RAMP_SLIGHTLY_UP_LEFT);
+        flowerServoRight.setPosition(FLOWER_RAMP_SLIGHTLY_UP_RIGHT);
     }
 
     /**
      * Sets arm servos down
      */
     public void flowerIntakeArmDown(){
-        flowerServoLeft.setPosition(FLOWER_RAMP_DOWN_LEFT);
+//        flowerServoLeft.setPosition(FLOWER_RAMP_DOWN_LEFT);
         flowerServoRight.setPosition(FLOWER_RAMP_DOWN_RIGHT);
     }
 
@@ -211,6 +221,8 @@ public class IntakeTransfer {
     public Command intakeArmDownCommand = instant(this::flowerIntakeArmDown);
 
     public Command intakeArmUpCommand = instant(this::flowerIntakeArmUp);
+
+    public Command intakeArmSlightlyUpCommand = instant(this::flowerIntakeArmSlightlyUp);
 
     public Command shootCommand = sequential(
             instant(this::startBallRelease),

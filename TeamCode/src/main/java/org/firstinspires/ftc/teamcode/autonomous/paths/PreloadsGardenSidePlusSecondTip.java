@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.autonomous.paths;
 
 import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -90,10 +91,11 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
 
     private void buildSequence(){
         autoSequence = sequential(
-                intakeTransfer.shootCommand,
+//                intakeTransfer.shootCommand,
                 intakeTransfer.intakeArmDownCommand,
                 follow(follower, toFlower1),
                 intakeTransfer.waitUntilFullCommand,
+                intakeTransfer.intakeArmSlightlyUpCommand,
                 parallel(
                         sequential(
                                 waitMs(1500),
@@ -101,11 +103,12 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
                         ),
                         follow(follower, toShoot1)
                 ),
-                intakeTransfer.shootCommand,
+//                intakeTransfer.shootCommand,
                 intakeTransfer.intakeArmDownCommand,
                 follow(follower, toFlower2),
                 intakeTransfer.waitUntilFullCommand,
-                intakeTransfer.shootCommand,
+                intakeTransfer.intakeArmSlightlyUpCommand,
+//                intakeTransfer.shootCommand,
                 parallel(
                         sequential(
                                 waitMs(1500),
@@ -120,16 +123,18 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
         follower.setPose(commonPoints.startGardenShoot);
         commonPoints = new CommonPoints(poseFactory);
         toFlower1 = curve(commonPoints.startGardenShoot,
-                    poseFactory.of(20.59, 104.82, 0),
+                    poseFactory.of(42, 38, 0),
                     commonPoints.flowerPickupGarden)
                 .linear(commonPoints.startGardenShoot, commonPoints.flowerPickupGarden);
         toShoot1 = curve(commonPoints.flowerPickupGarden,
+                poseFactory.of(18, 102, 0),
                 commonPoints.frontHiveShotLoading)
                 .linear(commonPoints.flowerPickupGarden, commonPoints.frontHiveShotLoading);
-        toFlower2= curve(commonPoints.frontHiveShotLoading,
+        toFlower2 = curve(commonPoints.frontHiveShotLoading,
+                poseFactory.of(44, 103, 0),
                 commonPoints.flowerPickupLoading)
                 .linear(commonPoints.frontHiveShotLoading, commonPoints.flowerPickupLoading);
-        toPark= curve(commonPoints.flowerPickupLoading,
+        toPark = line(commonPoints.flowerPickupLoading,
                 commonPoints.parkTowardsLoading)
                 .linear(commonPoints.flowerPickupLoading, commonPoints.parkTowardsLoading);
     }
