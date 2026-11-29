@@ -37,18 +37,28 @@ public class InterpolatedAimingCalculator extends AimingCalculator {
     public static TheoreticalLaunchConfiguration aimAtTarget(TeamColor team, Pose robotPose, Velocity robotVelocity) {
         Pose target = getTargetPose(team, robotPose);
         Pose turretCenter = getTurretCenter(robotPose);
-        double distance = turretCenter.distance(target);
+
+        Pose newTarget = target;
 
         for (int n = 0; n < MAX_ITERATIONS; n++) {
-            double initialTime = ShotParams.Time.forDistance(distance);
+            double distance = turretCenter.distance(newTarget);
+            double hoodAngle = ShotParams.LaunchAngle.forDistance(distance);
+            double time = ShotParams.Time.forAngle(hoodAngle);
 
-            Pose offset = robotVelocity.toVector().times(initialTime).toVector2D().toPose();
-            target = target.minus(offset);
-            distance = turretCenter.distance(target);
+            Pose offset = robotVelocity.toVector().times(time).toVector2D().toPose();
+            newTarget = target.minus(offset);
         }
 
-        double hoodAngle = ShotParams.LaunchAngle.forDistance(distance);
+        double distance = turretCenter.distance(newTarget);
         double velocity = ShotParams.Velocity.forDistance(distance);
+        double hoodAngle = ShotParams.LaunchAngle.forDistance(distance);
         double turretOffset = getAimOffsetFromHeading(turretCenter, target);
+
+        return new TheoreticalLaunchConfiguration(
+                turretOffset,
+                hoodAngle,
+                velocity,
+                distance
+        );
     }
 }

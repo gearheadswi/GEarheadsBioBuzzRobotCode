@@ -41,6 +41,12 @@ public class AimingCalculator {
         private final double launcherVelocity;
         private final double distance;
 
+        /**
+         * @param turretAngle (RADIANS)
+         * @param hoodAngle
+         * @param launcherVelocity
+         * @param distance
+         */
         public TheoreticalLaunchConfiguration(double turretAngle, double hoodAngle, double launcherVelocity, double distance) {
             this.turretAngle = turretAngle;
             this.hoodAngle = hoodAngle;
