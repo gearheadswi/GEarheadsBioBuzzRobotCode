@@ -189,10 +189,6 @@ public class Teleop extends OpMode {
             }
         }
 
-        if (gamepad2.rightBumperWasPressed()) {
-            Scheduler.schedule(intakeTransfer.fullAssistedShot);
-        }
-
         // TURRET/AIMING
         if(gamepad2.yWasPressed()){
             aimOverride = !aimOverride;
@@ -239,10 +235,16 @@ public class Teleop extends OpMode {
         turret.updateMovement(dt, Math.toDegrees(robotPose.heading()), Math.toDegrees(robotVelocity.omega));
         intakeTransfer.updateCurrentLimiting();
         intakeTransfer.updateBallCount();
+        intakeTransfer.updateBallDetection();
         follower.update();
         Scheduler.execute();
 
         // Telemetry
+        if(intakeTransfer.getBallDetection()){
+            telemetry.addData("Status","Robot is full");
+        } else {
+            telemetry.addData("Status", "Space left");
+        }
         telemetry.addData("Ball count", intakeTransfer.getBallCount());
         telemetry.addData("Robot Speed (In/sec)", robotVelocity.toVector().magnitude());
         telemetry.addData("Is Braking?", brakes.isBreaking());
