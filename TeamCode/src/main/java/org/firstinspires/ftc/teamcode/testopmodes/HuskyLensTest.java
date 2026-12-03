@@ -42,11 +42,14 @@ public class HuskyLensTest extends LinearOpMode {
             telemetry.addData("AprilTag count:", aprilTags.length);
             for (HuskyLens.Block aprilTag : aprilTags) {
                 telemetry.addData("AprilTag Data:", "ID: %d, X: %d, Y: %d", aprilTag.id, aprilTag.x, aprilTag.y);
-                // Top left corner of HuskyLens 320x240 screen represents (0,0)
-                // Returns center of April Tag bounding box
-                /*
-                 * Here inside the FOR loop, you could save or evaluate specific info for the currently recognized Bounding Box:
-                 * - blocks[i].width and blocks[i].height   (size of box, in pixels)
+                /* Top left corner of HuskyLens 320x240 screen represents (0,0)
+                 * Z = (real tag size * focal length (pixels)) / apparent tag size (pixels)
+                 * focal length = (known test distance * apparent tag size (pixels)) / real tag size
+                 * We need to test and calibrate the focal length value for the Huskylens camera
+                 * https://www.dfrobot.com/forum/topic/320354
+                 * DFRobot forum thread states affective focal length to be 4.6mm and back focal length to be 1.3mm, but this is unverified
+                 * Other April tag metadata:
+                 *  - blocks[i].width and blocks[i].height   (size of box, in pixels)
                  * - blocks[i].left and blocks[i].top       (edges of box)
                  * - blocks[i].x and blocks[i].y            (center location)
                  * - blocks[i].id                           (Color ID)
