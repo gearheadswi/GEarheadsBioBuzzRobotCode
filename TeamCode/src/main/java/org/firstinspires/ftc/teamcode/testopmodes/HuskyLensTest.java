@@ -31,8 +31,7 @@ public class HuskyLensTest extends LinearOpMode {
 
         telemetry.update();
         waitForStart();
-
-        // https://wiki.dfrobot.com/HUSKYLENS_V1.0_SKU_SEN0305_SEN0336#target_20
+        
         while(opModeIsActive()) {
             /*
              * A Block represents the outline of a recognized object along with its ID number.
