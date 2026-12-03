@@ -31,7 +31,7 @@ public class HuskyLensTest extends LinearOpMode {
 
         telemetry.update();
         waitForStart();
-        
+
         while(opModeIsActive()) {
             /*
              * A Block represents the outline of a recognized object along with its ID number.
@@ -47,13 +47,11 @@ public class HuskyLensTest extends LinearOpMode {
                  * We need to test and calibrate the focal length value for the Huskylens camera
                  * https://www.dfrobot.com/forum/topic/320354
                  * DFRobot forum thread states affective focal length to be 4.6mm and back focal length to be 1.3mm, but this is unverified
-                 * Other April tag metadata:
+                 * Other April tag metadata (all int type):
                  *  - blocks[i].width and blocks[i].height   (size of box, in pixels)
                  * - blocks[i].left and blocks[i].top       (edges of box)
                  * - blocks[i].x and blocks[i].y            (center location)
                  * - blocks[i].id                           (Color ID)
-                 *
-                 * These values have Java type int (integer).
                  */
             }
 
