@@ -4,10 +4,6 @@ import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.internal.system.Deadline;
-
-import java.util.concurrent.TimeUnit;
-
 // https://ftc-docs.firstinspires.org/en/latest/devices/huskylens/huskylens.html
 
 @TeleOp(name = "HuskyLensTest", group = "Tele Op")
