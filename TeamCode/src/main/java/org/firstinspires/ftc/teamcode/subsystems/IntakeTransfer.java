@@ -63,7 +63,7 @@ public class IntakeTransfer {
         transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
         transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        blockerServo = hardwareMap.get(Servo.class, "blocker");
+//        blockerServo = hardwareMap.get(Servo.class, "blocker");
 
         flowerServoLeft = hardwareMap.get(Servo.class, "leftRamp");
         flowerServoRight = hardwareMap.get(Servo.class, "rightRamp");
@@ -157,7 +157,7 @@ public class IntakeTransfer {
      * Clears ball count
      */
     public void startBallRelease(){
-        blockerServo.setPosition(BLOCKER_OPEN_POSITION);
+//        blockerServo.setPosition(BLOCKER_OPEN_POSITION);
         ballCount = 0;
         shooting = true;
     }
@@ -166,7 +166,7 @@ public class IntakeTransfer {
      * Sets blocker servo to close and stops letting balls out
      */
     public void stopBallRelease(){
-        blockerServo.setPosition(BLOCKER_CLOSED_POSITION);
+//        blockerServo.setPosition(BLOCKER_CLOSED_POSITION);
         shooting = false;
     }
 

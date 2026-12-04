@@ -22,12 +22,12 @@ public class LauncherTest extends LinearOpMode {
         launchMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         launchMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
-                37,0,0,14
+                19,0,0, 24
         ));
 
         IntakeTransfer intake = new IntakeTransfer(hardwareMap);
 
-        double launcherSpeed = 1700.0;//Manav was here
+        double launcherSpeed = 1400.0;//Manav was here
         double hoodAngle = 0.5;
 
         waitForStart();
