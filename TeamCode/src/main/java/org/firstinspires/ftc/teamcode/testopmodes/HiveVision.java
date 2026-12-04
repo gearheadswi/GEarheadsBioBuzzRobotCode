@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.testopmodes;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -34,12 +35,12 @@ public class HiveVision extends LinearOpMode {
     public static double LOCK_GATE_DEG = 12.0;
     public static long LOCK_LOST_MS = 300;
     public static double CHASE_FWD_POWER = -0.40; // Be ready to change this if the robot flies backwards!
-    public static double TURN_KP = -0.025; // TODO tune PID
+    public static double TURN_KP = -0.015; // TODO tune PID
     public static double MIN_TURN = 0.08;
     public static double MAX_TURN = 0.60;
     public static double SEARCH_TURN = 0.30;
 
-    private static final double TA_DISTANCE_K = 55.0 * Math.sqrt(0.280); // TODO use limelight dashboard to tune the screen area-to-distance constant ratio (55cm away is 0.28 percent cover) or since this was calibrated for BioBuzz, hope and pray it's correct
+    private static final double TA_DISTANCE_K = 55.0 * Math.sqrt(0.280);// TODO use limelight dashboard to tune the screen area-to-distance constant ratio (55cm away is 0.28 percent cover)
 
     // public static double PICKUP_TA = 0.0; // Probably unnecessary
     // TODO If these are part of robot, talk to Dirk about changing these values to ours
@@ -64,6 +65,7 @@ public class HiveVision extends LinearOpMode {
     }
 
     private Limelight3A limelight;
+    private GoBildaPinpointDriver pinpoint;
     private DcMotor lf, rf, lb, rb;
     private DcMotor intake;
 
@@ -103,6 +105,12 @@ public class HiveVision extends LinearOpMode {
         limelight.setPollRateHz(100);
         limelight.start();
 
+        pinpoint = hardwareMap.tryGet(GoBildaPinpointDriver.class, "pinpoint");
+        /*
+        if (pinpoint != null) {
+            pinpoint.resetYaw();
+        }*/
+
         selectAllowedColors();
 
         telemetry.addLine("Click RIGHT BUMPER once to toggle Auto-Chase ON/OFF.");
@@ -125,6 +133,14 @@ public class HiveVision extends LinearOpMode {
                 clearLock();
                 manualDrive();
                 telemetry.addData("Mode", "MANUAL DRIVE");
+            }
+
+            if (pinpoint != null) {
+                pinpoint.update();
+                /*
+                telemetry.addData("Pinpoint X", "%.1f mm", pinpoint.getPosX());
+                telemetry.addData("Pinpoint Y", "%.1f mm", pinpoint.getPosY());
+                telemetry.addData("Pinpoint Heading", "%.1f deg", Math.toDegrees(pinpoint.getHeading()));*/
             }
 
             telemetry.addData("state", state);
@@ -293,7 +309,7 @@ public class HiveVision extends LinearOpMode {
         lockTy = null;
     }
 
-    private double distanceFromTa(double taPercent) {
+    public double distanceFromTa(double taPercent) {
         if (taPercent <= 0.0) return Double.MAX_VALUE;
         return TA_DISTANCE_K / Math.sqrt(taPercent);
     }
@@ -307,7 +323,7 @@ public class HiveVision extends LinearOpMode {
         setIntake(gamepad1.left_bumper ? INTAKE_POWER : 0);
     }
 
-    private void drive(double fwd, double strafe, double turn) {
+    public void drive(double fwd, double strafe, double turn) {
         double pLf = fwd + strafe + turn;
         double pRf = fwd - strafe - turn;
         double pLb = fwd - strafe + turn;
@@ -327,7 +343,7 @@ public class HiveVision extends LinearOpMode {
         rb.setPower(pRb / largestPower);
     }
 
-    private void setIntake(double power) {
+    public void setIntake(double power) {
         if (intake != null) {
             intake.setPower(power);
         }
