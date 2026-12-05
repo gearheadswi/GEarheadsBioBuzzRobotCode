@@ -39,7 +39,7 @@ public class HuskyLensTest extends LinearOpMode {
                  * focal length = (known test distance * apparent tag size (pixels)) / real tag size
                  * We need to test and calibrate the focal length value for the Huskylens camera
                  * https://www.dfrobot.com/forum/topic/320354
-                 * DFRobot forum thread states affective focal length to be 4.6mm and back focal length to be 1.3mm, but this is unverified
+                 * DFRobot forum thread states effective focal length to be 4.6mm and back focal length to be 1.3mm, but this is unverified
                  * Other April tag metadata (all int type):
                  *  - blocks[i].width and blocks[i].height   (size of box, in pixels)
                  * - blocks[i].left and blocks[i].top       (edges of box)
