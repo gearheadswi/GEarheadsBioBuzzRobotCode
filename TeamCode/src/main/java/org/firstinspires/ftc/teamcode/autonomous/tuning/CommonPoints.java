@@ -15,16 +15,19 @@ public class CommonPoints {
         startParkTowardsGarden = poseFactory.of(7.1, 83.625, 270);
 
         startGardenShoot = poseFactory.of(54.8, 7.6, 180);
-        startLoadingShoot = poseFactory.of(60, 134.2, 0);
+        startLoadingShoot = poseFactory.of(60.75, 134.2, 0);
 
         parkTowardsLoading = poseFactory.of(11, 118.7, 270);
         parkTowardsGarden = poseFactory.of(10.8, 95.4, 270);
 
-        flowerPickupLoading= poseFactory.of(46.8, 129.4, 90);
-        flowerPickupGarden= poseFactory.of(13.7, 46.4, 180);
+        flowerPickupLoading= poseFactory.of(46.8, 130, 90);
+        flowerPickupGarden= poseFactory.of(12, 46.4, 180);
 
-        frontHiveShotLoading= poseFactory.of(58.3, 117.6, 0);
+        frontHiveShotLoading= poseFactory.of(58.3, 115.6, 0);
         frontHiveShotGarden= poseFactory.of(58.3, 22.4, 180);
+
+        gardenStartPickup= poseFactory.of(24.47, 7.71, 180);
+        gardenFullPickup= poseFactory.of(10.5, 7.3, 180);
     }
 
     // Parking start positions
@@ -46,4 +49,8 @@ public class CommonPoints {
     // Front of Hive shooting spots
     public Pose frontHiveShotLoading;
     public Pose frontHiveShotGarden;
+
+    // Garden Pickup Points
+    public Pose gardenStartPickup;
+    public Pose gardenFullPickup;
 }

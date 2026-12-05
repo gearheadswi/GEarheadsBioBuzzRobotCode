@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.TeamColor;
 
 @Autonomous(name = "5) Preloads Loading Side")
-public class PreloadsLoadingSideSide extends OpMode {
+public class PreloadsLoadingSide extends OpMode {
     private PoseFactory poseFactory = PoseFactory.degrees();
     private Follower follower;
     private TeamColor team = TeamColor.RED;
@@ -84,8 +84,8 @@ public class PreloadsLoadingSideSide extends OpMode {
 
     private void buildSequence(){
         autoSequence = sequential(
-                waitMs(10 * 1000),
-                intakeTransfer.fullAssistedShot,
+                waitMs(5 * 1000),
+//                intakeTransfer.fullAssistedShot,
                 waitMs(2000),
                 follow(follower, toPark)
         );
@@ -95,7 +95,7 @@ public class PreloadsLoadingSideSide extends OpMode {
         commonPoints = new CommonPoints(poseFactory);
         follower.setPose(commonPoints.startLoadingShoot);
         toPark = curve(commonPoints.startLoadingShoot,
-                    poseFactory.of(42,96, 0),
+                    poseFactory.of(62.66,111, 0),
                     commonPoints.parkTowardsLoading)
                 .linear(commonPoints.startLoadingShoot, commonPoints.parkTowardsLoading);
     }
@@ -104,8 +104,8 @@ public class PreloadsLoadingSideSide extends OpMode {
     public void start(){
         robot.startSequenceAuto();
         Scheduler.schedule(autoSequence);
-        launcher.setTargetSpeed(1620);
-        turret.setTurretAimOffset(-270);
+        launcher.setTargetSpeed(600);
+//        turret.setTurretAimOffset(-270);
     }
 
     @Override
@@ -115,7 +115,7 @@ public class PreloadsLoadingSideSide extends OpMode {
 
         intakeTransfer.updateCurrentLimiting();
         intakeTransfer.updateBallCount();
-        turret.updateMovement(dt, follower.pose().heading(), 0);
+//        turret.updateMovement(dt, follower.pose().heading(), 0);
 
         follower.update();
         Scheduler.execute();

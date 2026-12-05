@@ -91,8 +91,8 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
 
     private void buildSequence(){
         autoSequence = sequential(
-//                intakeTransfer.shootCommand,
                 intakeTransfer.intakeArmDownCommand,
+//                intakeTransfer.shootCommand,
                 follow(follower, toFlower1),
                 intakeTransfer.waitUntilFullCommand,
                 intakeTransfer.intakeArmSlightlyUpCommand,
@@ -103,8 +103,8 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
                         ),
                         follow(follower, toShoot1)
                 ),
-//                intakeTransfer.shootCommand,
                 intakeTransfer.intakeArmDownCommand,
+//                intakeTransfer.shootCommand,
                 follow(follower, toFlower2),
                 intakeTransfer.waitUntilFullCommand,
                 intakeTransfer.intakeArmSlightlyUpCommand,
