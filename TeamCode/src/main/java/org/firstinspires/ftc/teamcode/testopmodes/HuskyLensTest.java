@@ -12,7 +12,7 @@ public class HuskyLensTest extends LinearOpMode {
 
     private HuskyLens huskyLens;
     private HuskyLensCamera camera;
-    public int realAprilTagSideLength = 3.25;
+    public double realAprilTagSideLength = 3.25;
 
     @Override
     public void runOpMode() {
