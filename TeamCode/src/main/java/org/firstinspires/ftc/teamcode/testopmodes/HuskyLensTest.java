@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.testopmodes;
 
+import org.firstinspires.ftc.teamcode.hardware.HuskyLensCamera;
 import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -10,18 +11,14 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class HuskyLensTest extends LinearOpMode {
 
     private HuskyLens huskyLens;
+    private HuskyLensCamera camera;
 
     @Override
     public void runOpMode() {
         huskyLens = hardwareMap.get(HuskyLens.class, "huskylens");
+        camera = new HuskyLensCamera(huskyLens);
 
-        // Check communication with device
-        if (!huskyLens.knock()) {
-            telemetry.addData(">>", "Problem communicating with " + huskyLens.getDeviceName());
-        } else {
-            telemetry.addData(">>", "Press start to continue");
-        }
-
+        camera.checkHuskyLensCamera(telemetry);
         // Enter AprilTag Recognition mode
         huskyLens.selectAlgorithm(HuskyLens.Algorithm.TAG_RECOGNITION);
 
