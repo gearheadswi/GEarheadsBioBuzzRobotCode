@@ -50,6 +50,8 @@ public class HuskyLensTest extends LinearOpMode {
              * Returns an empty array if no objects are seen.
              */
             HuskyLens.Block[] aprilTags = huskyLens.blocks();
+            findTagZValues(aprilTags);
+            calibrateFocalLength(aprilTags);
             telemetry.addData("AprilTag count:", aprilTags.length);
             for (HuskyLens.Block aprilTag : aprilTags) {
                 telemetry.addData("AprilTag Data:", "ID: %d, X: %d, Y: %d", aprilTag.id, aprilTag.x, aprilTag.y);
