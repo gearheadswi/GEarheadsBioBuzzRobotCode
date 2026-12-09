@@ -13,6 +13,24 @@ public class HuskyLensTest extends LinearOpMode {
     private HuskyLens huskyLens;
     private HuskyLensCamera camera;
     public double realAprilTagSideLength = 3.25;
+    double focalLengthPx = 300; // this is a guess that needs to be tested and calibrated
+    void calibrateFocalLength(HuskyLens.Block[] aprilTags) {
+        // Edge detection: one press = one step
+        if (gamepad1.dpad_up)    focalLengthPx += 1;
+        if (gamepad1.dpad_down)  focalLengthPx -= 1;
+        if (gamepad1.dpad_right) focalLengthPx += 10;
+        if (gamepad1.dpad_left)  focalLengthPx -= 10;
+        focalLengthPx = Math.max(1, focalLengthPx);
+
+        telemetry.addData("Focal length (px)", "%.1f", focalLengthPx);
+
+        if (aprilTags.length > 0) {
+            HuskyLens.Block tag = aprilTags[0];
+            telemetry.addData("Tag width (px)", tag.width);
+            telemetry.addData("Estimated Z (in)", "%.2f",
+                    (realAprilTagSideLength * focalLengthPx) / tag.width);
+        }
+    }
 
     @Override
     public void runOpMode() {
