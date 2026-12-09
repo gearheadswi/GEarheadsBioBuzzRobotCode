@@ -69,7 +69,6 @@ public class HuskyLensTest extends LinearOpMode {
                  * - blocks[i].id                           (Color ID)
                  */
             }
-            calibrateFocalLength(aprilTags);
 
             telemetry.update();
         }
