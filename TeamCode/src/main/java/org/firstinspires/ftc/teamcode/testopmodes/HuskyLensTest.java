@@ -31,6 +31,17 @@ public class HuskyLensTest extends LinearOpMode {
                     (realAprilTagSideLength * focalLengthPx) / tag.width);
         }
     }
+    private final Map<Integer, Double> aprilTagZ = new HashMap<>(); // tag ID -> Z (inches)
+
+    /** Finds and stores Z for every visible tag */
+    public void findTagZValues(HuskyLens.Block[] aprilTags) {
+        aprilTagZ.clear(); // only tags seen this frame stay in the map
+        for (HuskyLens.Block tag : aprilTags) {
+            if (tag.width > 0) { // avoid divide-by-zero
+                aprilTagZ.put(tag.id, (realAprilTagSideLength * focalLengthPx) / tag.width);
+            }
+        }
+    }
 
     @Override
     public void runOpMode() {
