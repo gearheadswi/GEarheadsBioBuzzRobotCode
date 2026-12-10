@@ -49,7 +49,7 @@ public class Teleop extends OpMode {
     private static final TheoreticalLaunchConfiguration DEFAULT_LAUNCH_CONFIG = new TheoreticalLaunchConfiguration(
             -Math.PI / 2,
             0,
-            1620,
+            1070,
             0
     );
     private Robot robot;

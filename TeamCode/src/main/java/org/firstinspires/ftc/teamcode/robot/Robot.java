@@ -46,8 +46,8 @@ public class Robot {
 
     public void startSequenceTele(){
         intake.flowerIntakeArmUp();
+        intake.block();
         intake.activateIntake();
-        intake.stopBallRelease();
         launcher.launchOn();
         brakes.release();
         intake.flapDown();
@@ -56,7 +56,7 @@ public class Robot {
     public void startSequenceAuto(){
         intake.flowerIntakeArmUp();
         intake.activateIntake();
-        intake.stopBallRelease();
+        intake.block();
         launcher.launchOn();
         brakes.release();
         intake.flapDown();

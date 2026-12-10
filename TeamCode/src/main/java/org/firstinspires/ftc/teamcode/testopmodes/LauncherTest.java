@@ -27,7 +27,7 @@ public class LauncherTest extends LinearOpMode {
 
         IntakeTransfer intake = new IntakeTransfer(hardwareMap);
 
-        double launcherSpeed = 1400.0;//Manav was here
+        double launcherSpeed = 1070.0;//Manav was here
         double hoodAngle = 0.5;
 
         waitForStart();
@@ -54,24 +54,8 @@ public class LauncherTest extends LinearOpMode {
                 intake.activateIntake();
             }
 
-            if (gamepad1.aWasPressed()) {
-                intake.flapUp();
-            }
-            if (gamepad1.bWasPressed()) {
-                intake.flapDown();
-            }
-            if (gamepad1.xWasPressed()) {
-                intake.stopBallRelease();
-            }
-            if (gamepad1.yWasPressed()) {
-                intake.startBallRelease();
-            }
-
             if (gamepad1.rightBumperWasPressed()) {
                 Scheduler.schedule(intake.fullAssistedShot);
-            }
-            if (gamepad1.leftBumperWasPressed()) {
-                Scheduler.schedule(intake.helpingShot);
             }
 
 //            hoodServo.setPosition(hoodAngle);
