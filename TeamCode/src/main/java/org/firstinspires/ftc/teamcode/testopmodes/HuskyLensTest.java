@@ -67,7 +67,8 @@ public class HuskyLensTest extends LinearOpMode {
             telemetry.addData("AprilTag count:", aprilTags.length);
             for (HuskyLens.Block aprilTag : aprilTags) {
                 telemetry.addData("AprilTag Data:", "ID: %d, X: %d, Y: %d", aprilTag.id, aprilTag.x, aprilTag.y);
-                if (aprilTagZ.get(aprilTag.id) != null) telemetry.addData("Tag " + aprilTag.id + " Z (in)", "%.2f", z);
+                Double z = aprilTagZ.get(aprilTag.id);
+                if (z != null) telemetry.addData("Tag " + aprilTag.id + " Z (in)", "%.2f", z);
                 /* Top left corner of HuskyLens 320x240 screen represents (0,0)
                  * Z = (real tag size * focal length (pixels)) / apparent tag size (pixels)
                  * focal length = (known test distance * apparent tag size (pixels)) / real tag size
