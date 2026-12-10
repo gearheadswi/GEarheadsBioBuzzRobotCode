@@ -4,6 +4,8 @@ import org.firstinspires.ftc.teamcode.hardware.HuskyLensCamera;
 import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import java.util.Map;
+import java.util.HashMap;
 
 // https://ftc-docs.firstinspires.org/en/latest/devices/huskylens/huskylens.html
 
