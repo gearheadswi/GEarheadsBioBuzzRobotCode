@@ -29,8 +29,7 @@ public class HuskyLensTest extends LinearOpMode {
         if (aprilTags.length > 0) {
             HuskyLens.Block tag = aprilTags[0];
             telemetry.addData("Tag width (px)", tag.width);
-            telemetry.addData("Estimated Z (in)", "%.2f",
-                    (realAprilTagSideLength * focalLengthPx) / tag.width);
+            telemetry.addData("Estimated Z (in)", "%.2f", (realAprilTagSideLength * focalLengthPx) / tag.width);
         }
     }
     private final Map<Integer, Double> aprilTagZ = new HashMap<>(); // tag ID -> Z (inches)
