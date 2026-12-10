@@ -14,7 +14,7 @@ public class HuskyLensTest extends LinearOpMode {
 
     private HuskyLens huskyLens;
     private HuskyLensCamera camera;
-    public double realAprilTagSideLength = 3.25;
+    public double realAprilTagSideLength = 650; // In pixels currently, measured at 3.25 inches on the black border - HuskyLens screen approx 200 PPI
     double focalLengthPx = 300; // this is a guess that needs to be tested and calibrated
      public void calibrateFocalLength(HuskyLens.Block[] aprilTags) {
         // Edge detection: one press = one step
