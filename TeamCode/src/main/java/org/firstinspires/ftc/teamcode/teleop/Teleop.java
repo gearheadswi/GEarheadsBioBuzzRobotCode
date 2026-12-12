@@ -47,7 +47,7 @@ public class Teleop extends OpMode {
             .of(7.1, 35.9, 270);
 
     private static final TheoreticalLaunchConfiguration DEFAULT_LAUNCH_CONFIG = new TheoreticalLaunchConfiguration(
-            -Math.PI / 2,
+            0,
             0,
             1070,
             0
@@ -199,21 +199,14 @@ public class Teleop extends OpMode {
         }
         if (aimOverride){
             turret.setTurretAimOffset(DEFAULT_LAUNCH_CONFIG.getTurretAngle());
-            if (!gamepad2.right_trigger_pressed) {
-                launcher.setTargetSpeed(900);
-            } else {
-                launcher.setTargetSpeed(DEFAULT_LAUNCH_CONFIG.getLauncherVelocity());
-            }
+            launcher.setTargetSpeed(DEFAULT_LAUNCH_CONFIG.getLauncherVelocity());
         } else {
             TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, robotPose);
             double turretAngle = aimingConfig.getTurretAngle();
             turret.setTurretAimOffset(turretAngle);
-            double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
-            if (!gamepad2.right_trigger_pressed) {
-                launcher.setTargetSpeed(900);
-            } else {
-                launcher.setTargetSpeed(launcherSpeed);
-            }
+//            double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
+            double launcherSpeed = 1070;
+            launcher.setTargetSpeed(launcherSpeed);
             telemetry.addData("Turret target", turretAngle);
         }
 

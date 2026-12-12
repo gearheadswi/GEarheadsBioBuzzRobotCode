@@ -31,8 +31,8 @@ public class LauncherTest extends LinearOpMode {
         double hoodAngle = 0.5;
 
         waitForStart();
-        intake.flapDown();
         intake.stopBallRelease();
+        intake.block();
         intake.activateIntake();
         while (opModeIsActive()) {
             if (gamepad1.dpadLeftWasPressed()) {
