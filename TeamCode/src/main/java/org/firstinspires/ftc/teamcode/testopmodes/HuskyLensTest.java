@@ -21,7 +21,7 @@ public class HuskyLensTest extends LinearOpMode {
         if (gamepad1.dpad_up) focalLengthPx += 1;
         if (gamepad1.dpad_down) focalLengthPx -= 1;
         if (gamepad1.dpad_right) focalLengthPx += 10;
-        if (gamepad1.dpad_left)  focalLengthPx -= 10;
+        if (gamepad1.dpad_left) focalLengthPx -= 10;
         focalLengthPx = Math.max(1, focalLengthPx);
 
         telemetry.addData("Focal length (px)", "%.1f", focalLengthPx);
