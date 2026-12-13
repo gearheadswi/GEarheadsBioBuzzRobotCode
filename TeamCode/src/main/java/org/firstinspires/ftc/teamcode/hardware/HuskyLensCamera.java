@@ -6,7 +6,6 @@ import com.qualcomm.hardware.dfrobot.HuskyLens;
 public class HuskyLensCamera {
     private HuskyLens huskyLens;
     public HuskyLensCamera(HuskyLens huskyLens) {this.huskyLens = huskyLens;}
-
     public void checkHuskyLensCamera(Telemetry telemetry) {
         // Check communication with device
         if (!huskyLens.knock()) {
