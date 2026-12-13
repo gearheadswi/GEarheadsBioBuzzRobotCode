@@ -18,8 +18,8 @@ public class HuskyLensTest extends LinearOpMode {
     double focalLengthPx = 300; // this is a guess that needs to be tested and calibrated
      public void calibrateFocalLength(HuskyLens.Block[] aprilTags) {
         // Edge detection: one press = one step
-        if (gamepad1.dpad_up)    focalLengthPx += 1;
-        if (gamepad1.dpad_down)  focalLengthPx -= 1;
+        if (gamepad1.dpad_up) focalLengthPx += 1;
+        if (gamepad1.dpad_down) focalLengthPx -= 1;
         if (gamepad1.dpad_right) focalLengthPx += 10;
         if (gamepad1.dpad_left)  focalLengthPx -= 10;
         focalLengthPx = Math.max(1, focalLengthPx);
