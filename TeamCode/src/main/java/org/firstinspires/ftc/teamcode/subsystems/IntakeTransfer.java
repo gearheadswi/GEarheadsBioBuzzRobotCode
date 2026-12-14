@@ -234,7 +234,7 @@ public class IntakeTransfer {
 
     public Command fullAssistedShot = sequential(
             instant(this::startBallRelease),
-            repeat(flapCommand, 4),
+            repeat(flapCommand, 5),
             instant(this::block),
             instant(this::stopBallRelease)
     );

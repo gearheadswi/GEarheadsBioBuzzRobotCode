@@ -22,7 +22,7 @@ public class LauncherTest extends LinearOpMode {
         launchMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         launchMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
-                19,0,0, 24
+                36,0,0,23
         ));
 
         IntakeTransfer intake = new IntakeTransfer(hardwareMap);
@@ -63,6 +63,7 @@ public class LauncherTest extends LinearOpMode {
             intake.updateCurrentLimiting();
 
             telemetry.addData("Launcher Speed: ", launcherSpeed);
+            telemetry.addData("Actual Launcher Speed: ", launchMotor1.getVelocity());
             // TODO: Figure scaling between angle and servo values
             telemetry.addData("Hood Angle: ", hoodAngle);
             telemetry.update();

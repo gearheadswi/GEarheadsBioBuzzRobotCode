@@ -13,6 +13,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.ShotParams;
 import org.firstinspires.ftc.teamcode.ValueStorage;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.CommonPoints;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.Constants;
@@ -21,6 +22,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Brakes;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeTransfer;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.utils.AimingCalculator;
 import org.firstinspires.ftc.teamcode.utils.TeamColor;
 
 @Autonomous(name = "5) Preloads Loading Side")
@@ -85,7 +87,7 @@ public class PreloadsLoadingSide extends OpMode {
     private void buildSequence(){
         autoSequence = sequential(
                 waitMs(5 * 1000),
-//                intakeTransfer.fullAssistedShot,
+                intakeTransfer.fullAssistedShot,
                 waitMs(2000),
                 follow(follower, toPark)
         );
@@ -104,8 +106,6 @@ public class PreloadsLoadingSide extends OpMode {
     public void start(){
         robot.startSequenceAuto();
         Scheduler.schedule(autoSequence);
-        launcher.setTargetSpeed(600);
-//        turret.setTurretAimOffset(-270);
     }
 
     @Override
@@ -113,9 +113,15 @@ public class PreloadsLoadingSide extends OpMode {
         double dt = (System.currentTimeMillis() - prevTimeStamp) / 1000.0;
         prevTimeStamp = System.currentTimeMillis();
 
+        AimingCalculator.TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, follower.pose());
+        double turretAngle = aimingConfig.getTurretAngle();
+        turret.setTurretAimOffset(turretAngle);
+        double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
+        launcher.setTargetSpeed(launcherSpeed);
+
         intakeTransfer.updateCurrentLimiting();
         intakeTransfer.updateBallCount();
-//        turret.updateMovement(dt, follower.pose().heading(), 0);
+        turret.updateMovement(dt, follower.pose().heading(), 0);
 
         follower.update();
         Scheduler.execute();

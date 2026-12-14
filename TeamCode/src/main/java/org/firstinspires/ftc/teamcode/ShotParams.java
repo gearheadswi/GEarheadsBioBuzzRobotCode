@@ -23,11 +23,26 @@ public final class ShotParams {
     }
 
     static {
-        TABLE.put(0.0, new ShotEntry(0, 0.50, 1620));
-        TABLE.put(43.0, new ShotEntry(43.0, 0.50, 1620));
-        TABLE.put(45.5, new ShotEntry(45.5, 0.50, 1630));
-        TABLE.put(57.5, new ShotEntry(57.5, 0.50, 1660));
-        TABLE.put(1000.0, new ShotEntry(1000, 0.50, 1660));
+//        TABLE.put(0.0, new ShotEntry(0, 0.50, 1620));
+//        TABLE.put(43.0, new ShotEntry(43.0, 0.50, 1620));
+//        TABLE.put(45.5, new ShotEntry(45.5, 0.50, 1630));
+//        TABLE.put(57.5, new ShotEntry(57.5, 0.50, 1660));
+//        TABLE.put(1000.0, new ShotEntry(1000, 0.50, 1660));
+
+//        TABLE.put(0.0, new ShotEntry(0, 0.50, 1090));
+//        TABLE.put(29.0, new ShotEntry(29, 0.50, 1090));
+//        TABLE.put(41.0, new ShotEntry(41, 0.50, 1070));
+//        TABLE.put(42.0, new ShotEntry(42, 0.50, 1060));
+//        TABLE.put(44.5, new ShotEntry(44.5, 0.50, 1050));
+//        TABLE.put(46.0, new ShotEntry(46.0, 0.50, 1050));
+//        TABLE.put(50.0, new ShotEntry(50, 0.50, 1080));
+//        TABLE.put(58.0, new ShotEntry(58, 0.50, 1090));
+//        TABLE.put(68.0, new ShotEntry(68, 0.50, 1130));
+//        TABLE.put(999.0, new ShotEntry(999, 0.50, 1130));
+
+        TABLE.put(0.0, new ShotEntry(0, 0.50, 1040));
+        TABLE.put(60.0, new ShotEntry(60, 0.50, 1080));
+        TABLE.put(999.0, new ShotEntry(999, 0.50, 1080));
     }
 
     public static final class Velocity {

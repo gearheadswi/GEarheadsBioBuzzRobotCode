@@ -24,7 +24,7 @@ public class Launcher {
         launchMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         launchMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        setPID(19, 24);
+        setPID(36, 23);
     }
 
     private void setMotorSpeed(double speed){

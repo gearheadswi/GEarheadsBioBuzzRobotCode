@@ -204,10 +204,11 @@ public class Teleop extends OpMode {
             TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, robotPose);
             double turretAngle = aimingConfig.getTurretAngle();
             turret.setTurretAimOffset(turretAngle);
-//            double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
-            double launcherSpeed = 1070;
+            double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
+//            double launcherSpeed = 1070;
             launcher.setTargetSpeed(launcherSpeed);
             telemetry.addData("Turret target", turretAngle);
+            telemetry.addData("Target Distance", aimingConfig.getDistance());
         }
 
         // RELOCALIZATION POINTS
