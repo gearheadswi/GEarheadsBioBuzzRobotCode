@@ -65,7 +65,7 @@ import java.util.List;
  *   and the ip address the Limelight device assigned the Control Hub and which is displayed in small text
  *   below the name of the Limelight on the top level configuration screen.
  */
-@TeleOp(name = "Sensor: Limelight3A - AprilTag Calibration Y", group = "Sensor")
+@TeleOp(name = "[USE] Sensor: Limelight3A - AprilTag Calibration Y", group = "Sensor")
 public class AprilTagCalibrationY extends LinearOpMode {
 
     private Limelight3A limelight;
@@ -116,11 +116,14 @@ public class AprilTagCalibrationY extends LinearOpMode {
                 List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
                 for (LLResultTypes.FiducialResult fr : fiducialResults) {
                     telemetry.addData("Fiducial", "ID: %d, Family: %s, X: %.2f, Y: %.2f", fr.getFiducialId(), fr.getFamily(), fr.getTargetXDegrees(), fr.getTargetYDegrees());
-                    Pose3D botpose = fr.getTargetPoseRobotSpace();
+                    Pose3D botpose = fr.getTargetPoseRobotSpace(); // already accounts for Limelight mounting via the dashboard config
                     telemetry.addData("Relative Location", botpose);
                     telemetry.addData("Orientation", botpose.getOrientation());
                     double roll = botpose.getOrientation().getRoll(AngleUnit.DEGREES);
                     double yPos = botpose.getPosition().y;
+                    double xPos = botpose.getPosition().x; // may need to change to z if the axis is off
+                    telemetry.addData("X pos: ", + xPos);
+                    telemetry.addData("X pos of robot: ", xPos);
                     // double zPos = botpose.getPosition().z;
                     // Fulcrum is the origin! Increasing Y is going away from the fulcrum!
                     telemetry.addData("Roll: ", roll);
