@@ -70,6 +70,13 @@ public class AprilTagCalibrationY extends LinearOpMode {
 
     private Limelight3A limelight;
 
+    public static double mToIn(double m) {
+        return m / 0.0254;
+    }
+    public static double inToM(double in) {
+        return in * 0.0254;
+    }
+
     @Override
     public void runOpMode()
     {
@@ -90,12 +97,12 @@ public class AprilTagCalibrationY extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {
             LLStatus status = limelight.getStatus();
-            telemetry.addData("Name", "%s",
+            /*telemetry.addData("Name", "%s",
                     status.getName());
             telemetry.addData("LL", "Temp: %.1fC, CPU: %.1f%%, FPS: %d",
                     status.getTemp(), status.getCpu(),(int)status.getFps());
             telemetry.addData("Pipeline", "Index: %d, Type: %s",
-                    status.getPipelineIndex(), status.getPipelineType());
+                    status.getPipelineIndex(), status.getPipelineType());*/
 
             LLResult result = limelight.getLatestResult();
             if (result.isValid()) {
@@ -103,34 +110,41 @@ public class AprilTagCalibrationY extends LinearOpMode {
                 double captureLatency = result.getCaptureLatency();
                 double targetingLatency = result.getTargetingLatency();
                 double parseLatency = result.getParseLatency();
-                telemetry.addData("LL Latency", captureLatency + targetingLatency);
+                /*telemetry.addData("LL Latency", captureLatency + targetingLatency);
                 telemetry.addData("Parse Latency", parseLatency);
                 telemetry.addData("PythonOutput", java.util.Arrays.toString(result.getPythonOutput()));
 
                 telemetry.addData("tx", result.getTx());
                 telemetry.addData("txnc", result.getTxNC());
                 telemetry.addData("ty", result.getTy());
-                telemetry.addData("tync", result.getTyNC());
+                telemetry.addData("tync", result.getTyNC());*/
 
                 // Access fiducial results
                 List<LLResultTypes.FiducialResult> fiducialResults = result.getFiducialResults();
                 for (LLResultTypes.FiducialResult fr : fiducialResults) {
-                    telemetry.addData("Fiducial", "ID: %d, Family: %s, X: %.2f, Y: %.2f", fr.getFiducialId(), fr.getFamily(), fr.getTargetXDegrees(), fr.getTargetYDegrees());
-                    Pose3D botpose = fr.getTargetPoseRobotSpace(); // already accounts for Limelight mounting via the dashboard config
-                    telemetry.addData("Relative Location", botpose);
-                    telemetry.addData("Orientation", botpose.getOrientation());
-                    double roll = botpose.getOrientation().getRoll(AngleUnit.DEGREES);
-                    double yPos = botpose.getPosition().y;
-                    double xPos = botpose.getPosition().x; // may need to change to z if the axis is off
-                    telemetry.addData("X pos: ", + xPos);
-                    telemetry.addData("X pos of robot: ", xPos);
-                    // double zPos = botpose.getPosition().z;
-                    // Fulcrum is the origin! Increasing Y is going away from the fulcrum!
-                    telemetry.addData("Roll: ", roll);
-                    telemetry.addData("Y: ", yPos);
-                    final double LEVER_LENGTH = 0.308991;
-                    double tagYOffset = Math.cos(Math.toRadians(roll)) * LEVER_LENGTH;
-                    telemetry.addData("Notes", "The AprilTag is read as being at " + yPos + "\nbut its distance from the origin must be " + tagYOffset + "\nso the robot's actual Y distance from the origin is " + (yPos + tagYOffset));
+                    if(fr.getFiducialId() == 38) {
+                        telemetry.addData("Fiducial", "ID: %d, Family: %s, X: %.2f, Y: %.2f", fr.getFiducialId(), fr.getFamily(), fr.getTargetXDegrees(), fr.getTargetYDegrees());
+                        Pose3D botpose = fr.getTargetPoseRobotSpace(); // already accounts for Limelight mounting via the dashboard config
+                        telemetry.addData("Relative Location", botpose);
+                        telemetry.addData("Orientation", botpose.getOrientation());
+                        double roll = botpose.getOrientation().getRoll(AngleUnit.DEGREES);
+                        double yPos = botpose.getPosition().y;
+                        double xPos = botpose.getPosition().x; // may need to change to z if the axis is off
+                        double zPos = botpose.getPosition().z;
+                        telemetry.addData("X pos of robot: ", xPos);
+                        // Fulcrum is the origin! Increasing Y is going away from the fulcrum!
+                        telemetry.addData("Roll: ", roll);
+                        telemetry.addData("Y: ", yPos);
+                        final double LEVER_LENGTH = 0.308991;
+                        double tagYOffset = Math.cos(Math.toRadians(roll)) * LEVER_LENGTH;
+                        telemetry.addData("Raw x", mToIn(xPos));
+                        telemetry.addData("Raw y", mToIn(yPos));
+                        telemetry.addData("Raw z", mToIn(zPos));
+                        /*telemetry.addData("Lever y offset", mToIn(tagYOffset));
+                        telemetry.addData("Measured yPos", mToIn(yPos));
+                        telemetry.addData("Actual y pos: ", mToIn(yPos + tagYOffset));*/
+                        //telemetry.addData("Notes", "The AprilTag is read as being at " + yPos + "\nbut its distance from the origin must be " + tagYOffset + "\nso the robot's actual Y distance from the origin is " + (yPos + tagYOffset));
+                    }
                 }
 
             } else {
