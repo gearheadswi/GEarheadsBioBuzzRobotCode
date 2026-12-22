@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.hardware.EncoderBasedCurrentLimitingMotor;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 
+
 public class IntakeTransfer {
     private static final double FLOWER_RAMP_DOWN_LEFT = 0.975;
     private static final double FLOWER_RAMP_DOWN_RIGHT = 0;
@@ -49,12 +50,18 @@ public class IntakeTransfer {
     private boolean ramp_pickup = false;
     private boolean limit_extra_current = false;
 
+    long blockStartTime = 0;
+    boolean wasBlocked = false;
+    long fullTimeThresholdMs = 500;//TODO
+
+
     /**
      * Initialize hardware for intake/transfer.
+     *
      * @param hardwareMap hardware map from opmode
      */
-    public IntakeTransfer(HardwareMap hardwareMap){
-        distanceSensor = hardwareMap.get(AnalogInput.class,"breakbeam");
+    public IntakeTransfer(HardwareMap hardwareMap) {
+        distanceSensor = hardwareMap.get(AnalogInput.class, "breakbeam");
 
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
         intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -77,7 +84,7 @@ public class IntakeTransfer {
     /**
      * Spins motors forward on intake and transfer
      */
-    public void activateIntake(){
+    public void activateIntake() {
         on = true;
         reversed = false;
     }
@@ -85,7 +92,7 @@ public class IntakeTransfer {
     /**
      * Spins motors reverse on intake and transfer
      */
-    public void reverseIntake(){
+    public void reverseIntake() {
         on = true;
         reversed = true;
     }
@@ -93,7 +100,7 @@ public class IntakeTransfer {
     /**
      * Stops the intake motor from spinning
      */
-    public void disableintake(){
+    public void disableintake() {
         on = false;
     }
 
@@ -119,6 +126,10 @@ public class IntakeTransfer {
         transferCurrentLimiter.controlCurrent(targetCurrentTransfer);
     }
 
+    public boolean isBeamBroken() {
+        return getCurrentDistance() > DIGITAL_THRESHOLD;
+    }
+
     /**
      * When the reverse intake is running, stops taking distance data.
      * Prevents counting 50 objects in one second for just one ball by;
@@ -127,22 +138,22 @@ public class IntakeTransfer {
      * 3)Check for above statments to be true and then makes sure ball detection does not exceed 4 balls.
      * 4)Then adds +1 object.
      */
-    public void updateBallCount(){
-        boolean isBeamBroken = getCurrentDistance() > DIGITAL_THRESHOLD;
-        if (!isObjectPresent && isBeamBroken){
-           if(!reversed) {
-               if (ballCount < 4) {
-                   ballCount++;
-               }
-           } else if (reversed){
-               if (ballCount > 0)  {
-                   ballCount--;
-               }
-           }
-           isObjectPresent = true;
+    public void updateBallCount() {
+        boolean beamBroken = isBeamBroken();
+        if (!isObjectPresent && beamBroken) {
+            if (!reversed) {
+                if (ballCount < 4) {
+                    ballCount++;
+                }
+            } else if (reversed) {
+                if (ballCount > 0) {
+                    ballCount--;
+                }
+            }
+            isObjectPresent = true;
         }
-        if (isObjectPresent && !isBeamBroken) {
-           isObjectPresent = false;
+        if (isObjectPresent && !beamBroken) {
+            isObjectPresent = false;
         }
     }
 
@@ -154,6 +165,26 @@ public class IntakeTransfer {
     public int getBallCount() {
         return ballCount;
     }
+
+    public void updateBallDetection() {
+        boolean beamBroken = isBeamBroken();
+        if (beamBroken) {
+            if (!wasBlocked) {
+                blockStartTime = System.currentTimeMillis();
+                wasBlocked = true;
+            }
+
+        } else {
+            wasBlocked = false;
+        }
+
+    }
+
+    public boolean getBallDetection() {
+        boolean beamBroken = isBeamBroken();
+        return beamBroken && ((System.currentTimeMillis() - blockStartTime) >= fullTimeThresholdMs);
+    }
+
 
     /**
      * Sets blocker servo to open and lets balls out
@@ -216,9 +247,10 @@ public class IntakeTransfer {
 
     /**
      * Gets the current distance detected by the distance sensor
+     *
      * @return distance (CM)
      */
-    public double getCurrentDistance(){
+    public double getCurrentDistance() {
         return (distanceSensor.getVoltage() / 3.3) * 100;
     }
 
