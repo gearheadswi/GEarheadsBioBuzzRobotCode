@@ -116,9 +116,10 @@ public class PreloadsGardenSide extends OpMode {
 
         AimingCalculator.TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, follower.pose());
         double turretAngle = aimingConfig.getTurretAngle();
-        turret.setTurretAimOffset(turretAngle);
+//        turret.setTurretAimOffset(turretAngle);
+        turret.setTurretAimOffset(-85);
         double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
-        launcher.setTargetSpeed(launcherSpeed);
+        launcher.setTargetSpeed(launcherSpeed - 30);
 
         intakeTransfer.updateCurrentLimiting();
         intakeTransfer.updateBallCount();

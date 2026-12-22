@@ -13,6 +13,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.ValueStorage;
@@ -25,6 +26,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.utils.TeamColor;
 
+@Disabled
 @Autonomous(name = "4) Preloads Garden Side + Second Tip + Extra")
 public class PreloadsGardenSidePlusSecondTipPlusExtra extends OpMode {
     private PoseFactory poseFactory = PoseFactory.degrees();

@@ -167,6 +167,15 @@ public class Teleop extends OpMode {
         }
 
 //        ManualDrive.driveOrHold(follower, powers);
+        if (gamepad1.dpad_down || gamepad2.dpad_down) {
+            double power = Math.sin(2 * Math.PI * System.currentTimeMillis() / 1000.0) / 3.0;
+            powers = ManualDrive.fieldCentric(
+                    power,
+                    0,
+                    0,
+                    follower.pose().heading() + ((team == TeamColor.BLUE) ? Math.PI : 0)
+            );
+        }
         follower.manual(powers);
 
         if (gamepad1.psWasPressed()){
@@ -178,6 +187,12 @@ public class Teleop extends OpMode {
             intakeTransfer.reverseIntake();
         } else if (gamepad2.leftTriggerWasReleased()){
             intakeTransfer.activateIntake();
+        }
+
+        if (gamepad1.leftTriggerWasPressed()) {
+            intakeTransfer.limitCurrent();
+        } else if(gamepad1.leftTriggerWasReleased()) {
+            intakeTransfer.unLimitCurrent();
         }
 
         if (gamepad2.bWasPressed()){
@@ -206,7 +221,7 @@ public class Teleop extends OpMode {
             turret.setTurretAimOffset(turretAngle);
             double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
 //            double launcherSpeed = 1070;
-            launcher.setTargetSpeed(launcherSpeed);
+            launcher.setTargetSpeed(launcherSpeed - 30);
             telemetry.addData("Turret target", turretAngle);
             telemetry.addData("Target Distance", aimingConfig.getDistance());
         }

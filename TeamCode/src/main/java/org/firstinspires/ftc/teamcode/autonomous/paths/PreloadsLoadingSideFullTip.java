@@ -2,8 +2,10 @@ package org.firstinspires.ftc.teamcode.autonomous.paths;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.repeat;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -15,6 +17,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.ShotParams;
 import org.firstinspires.ftc.teamcode.ValueStorage;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.CommonPoints;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.Constants;
@@ -23,6 +26,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Brakes;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeTransfer;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.utils.AimingCalculator;
 import org.firstinspires.ftc.teamcode.utils.TeamColor;
 
 @Autonomous(name = "6) Preloads Loading Side Full Tip")
@@ -43,6 +47,9 @@ public class PreloadsLoadingSideFullTip extends OpMode {
     private Command autoSequence;
 
     private Path toFlower;
+    private Path backFlower;
+    private Path returnFlower;
+    private Path toLaunch;
     private Path toPark;
 
     @Override
@@ -87,9 +94,11 @@ public class PreloadsLoadingSideFullTip extends OpMode {
 
     private void buildSequence(){
         autoSequence = sequential(
-                waitMs(5 * 1000),
-//                intakeTransfer.fullAssistedShot,
+                turret.setAngleCommand(-85),
+                waitMs(7.5 * 1000),
+                intakeTransfer.fullAssistedShot,
                 waitMs(2000),
+                instant(intakeTransfer::disableintake),
                 parallel(
                         sequential(
                                 waitMs(1000),
@@ -97,16 +106,51 @@ public class PreloadsLoadingSideFullTip extends OpMode {
                         ),
                         follow(follower, toFlower)
                 ),
-                intakeTransfer.waitUntilFullCommand,
-                intakeTransfer.intakeArmSlightlyUpCommand,
-//                intakeTransfer.fullAssistedShot,
                 parallel(
+                        waitMs(3000),
                         sequential(
-                                waitMs(1500),
+                                waitMs(250),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(500),
+                                instant(intakeTransfer::disableintake),
+                                waitMs(500),
+                                instant(intakeTransfer::reverseIntake),
+                                waitMs(10),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(100),
+                                instant(intakeTransfer::disableintake),
+                                waitMs(1000),
+                                instant(intakeTransfer::activateIntake)
+                        )
+                ),
+//                instant(intakeTransfer::reverseIntake),
+//                waitMs(1000),
+//                instant(intakeTransfer::activateIntake),
+//                follow(follower, backFlower),
+//                waitMs(500),
+//                follow(follower, returnFlower),
+//                instant(intakeTransfer::reverseIntake),
+//                waitMs(1500),
+//                instant(intakeTransfer::activateIntake),
+                intakeTransfer.intakeArmSlightlyUpCommand,
+                parallel(
+                        follow(follower, toLaunch),
+                        sequential(
+                                waitMs(500),
                                 intakeTransfer.intakeArmUpCommand
-                        ),
-                        follow(follower, toPark)
-                )
+                        )
+                ),
+                parallel(
+                        waitMs(1000),
+                        repeat(sequential(
+                                instant(intakeTransfer::reverseIntake),
+                                waitMs(10),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(100)
+                        ), 1)
+                ),
+                intakeTransfer.fullAssistedShot,
+                follow(follower, toPark)
         );
     }
 
@@ -117,17 +161,24 @@ public class PreloadsLoadingSideFullTip extends OpMode {
                 poseFactory.of(53, 74, 0),
                 commonPoints.flowerPickupLoading)
                 .linear(commonPoints.startLoadingShoot, commonPoints.flowerPickupLoading);
-        toPark = line(commonPoints.flowerPickupLoading,
+        backFlower = line(commonPoints.flowerPickupLoading,
+                commonPoints.flowerPickupLoadingIdle)
+                .linear(commonPoints.flowerPickupLoading, commonPoints.flowerPickupLoadingIdle);
+        returnFlower = line(commonPoints.flowerPickupLoadingIdle,
+                commonPoints.flowerPickupLoading)
+                .linear(commonPoints.flowerPickupLoadingIdle, commonPoints.flowerPickupLoading);
+        toLaunch = line(commonPoints.flowerPickupLoading,
+                commonPoints.frontHiveShotLoading)
+                .linear(commonPoints.flowerPickupLoading, commonPoints.frontHiveShotLoading);
+        toPark = line(commonPoints.frontHiveShotLoading,
                 commonPoints.parkTowardsLoading)
-                .linear(commonPoints.flowerPickupLoading, commonPoints.parkTowardsLoading);
+                .linear(commonPoints.frontHiveShotLoading, commonPoints.parkTowardsLoading);
     }
 
     @Override
     public void start(){
         robot.startSequenceAuto();
         Scheduler.schedule(autoSequence);
-        launcher.setTargetSpeed(600);
-//        turret.setTurretAimOffset(-270);
     }
 
     @Override
@@ -135,9 +186,15 @@ public class PreloadsLoadingSideFullTip extends OpMode {
         double dt = (System.currentTimeMillis() - prevTimeStamp) / 1000.0;
         prevTimeStamp = System.currentTimeMillis();
 
+        AimingCalculator.TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, follower.pose());
+        double turretAngle = aimingConfig.getTurretAngle();
+//        turret.setTurretAimOffset(turretAngle);
+        double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
+        launcher.setTargetSpeed(launcherSpeed - 30);
+
         intakeTransfer.updateCurrentLimiting();
         intakeTransfer.updateBallCount();
-//        turret.updateMovement(dt, follower.pose().heading(), 0);
+        turret.updateMovement(dt, follower.pose().heading(), 0);
 
         follower.update();
         Scheduler.execute();

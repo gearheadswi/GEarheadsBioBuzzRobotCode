@@ -22,7 +22,7 @@ public class LauncherPIDFTest extends LinearOpMode {
 
         double targetSpeed = 1000;
         double p = 36;
-        double f = 23;
+        double f = 24;
 
         waitForStart();
         while (opModeIsActive()) {

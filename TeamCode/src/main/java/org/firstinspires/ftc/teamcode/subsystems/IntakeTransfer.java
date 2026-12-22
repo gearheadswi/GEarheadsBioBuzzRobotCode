@@ -46,6 +46,8 @@ public class IntakeTransfer {
     private boolean shooting = false;
     private boolean on = false;
     private boolean reversed = false;
+    private boolean ramp_pickup = false;
+    private boolean limit_extra_current = false;
 
     /**
      * Initialize hardware for intake/transfer.
@@ -99,16 +101,22 @@ public class IntakeTransfer {
      * Updates the motor to achieve target current.
      */
     public void updateCurrentLimiting(){
-        double targetCurrent = 0;
+        double targetCurrentIntake = 0;
+        double targetCurrentTransfer = 0;
         if (on) {
             if (reversed) {
-                targetCurrent = -(shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT);
+                targetCurrentTransfer = -(shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT);
+                targetCurrentIntake = -((ramp_pickup) ? MAX_CURRENT_SHOOTING : MAX_CURRENT);
             } else {
-                targetCurrent = shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT;
+                targetCurrentTransfer = shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT;
+                targetCurrentIntake = (shooting) ? MAX_CURRENT_SHOOTING : MAX_CURRENT;
             }
         }
-        intakeCurrentLimiter.controlCurrent(targetCurrent);
-        transferCurrentLimiter.controlCurrent(targetCurrent);
+        if (limit_extra_current) {
+            targetCurrentIntake = Math.min(2, targetCurrentIntake);
+        }
+        intakeCurrentLimiter.controlCurrent(targetCurrentIntake);
+        transferCurrentLimiter.controlCurrent(targetCurrentTransfer);
     }
 
     /**
@@ -168,6 +176,7 @@ public class IntakeTransfer {
      */
     public void flowerIntakeArmUp(){
         flowerServoRight.setPosition(FLOWER_RAMP_UP_RIGHT);
+        ramp_pickup = false;
     }
 
     /**
@@ -175,6 +184,7 @@ public class IntakeTransfer {
      */
     public void flowerIntakeArmSlightlyUp(){
         flowerServoRight.setPosition(FLOWER_RAMP_SLIGHTLY_UP_RIGHT);
+        ramp_pickup = false;
     }
 
     /**
@@ -182,6 +192,14 @@ public class IntakeTransfer {
      */
     public void flowerIntakeArmDown(){
         flowerServoRight.setPosition(FLOWER_RAMP_DOWN_RIGHT);
+        ramp_pickup = true;
+    }
+
+    public void limitCurrent(){
+        limit_extra_current = true;
+    }
+    public void unLimitCurrent(){
+        limit_extra_current = false;
     }
 
     public void flapUp(){

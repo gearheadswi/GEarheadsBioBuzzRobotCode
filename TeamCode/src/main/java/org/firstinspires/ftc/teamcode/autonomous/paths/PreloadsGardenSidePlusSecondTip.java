@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.autonomous.paths;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -17,6 +18,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.ShotParams;
 import org.firstinspires.ftc.teamcode.ValueStorage;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.CommonPoints;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.Constants;
@@ -25,6 +27,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Brakes;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeTransfer;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.utils.AimingCalculator;
 import org.firstinspires.ftc.teamcode.utils.TeamColor;
 
 @Autonomous(name = "3) Preloads Garden Side + Second Tip")
@@ -47,6 +50,7 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
     private Path toFlower1;
     private Path toShoot1;
     private Path toFlower2;
+    private Path toShoot2;
     private Path toPark;
 
     @Override
@@ -91,31 +95,89 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
 
     private void buildSequence(){
         autoSequence = sequential(
+                waitMs(1000),
+                intakeTransfer.fullAssistedShot,
+                waitMs(1000),
                 intakeTransfer.intakeArmDownCommand,
-//                intakeTransfer.shootCommand,
                 follow(follower, toFlower1),
-                intakeTransfer.waitUntilFullCommand,
+                parallel(
+                        waitMs(1000),
+                        sequential(
+                                waitMs(100),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(300),
+                                instant(intakeTransfer::disableintake),
+                                waitMs(250),
+                                instant(intakeTransfer::reverseIntake),
+                                waitMs(10),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(100),
+                                instant(intakeTransfer::disableintake),
+                                waitMs(250),
+                                instant(intakeTransfer::activateIntake)
+                        )
+                ),
                 intakeTransfer.intakeArmSlightlyUpCommand,
                 parallel(
                         sequential(
-                                waitMs(1500),
-                                intakeTransfer.intakeArmUpCommand
+                            repeat(sequential(
+                                instant(intakeTransfer::reverseIntake),
+                                waitMs(10),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(100)
+                            ), 3),
+                            sequential(
+                                    waitMs(300),
+                                    intakeTransfer.intakeArmUpCommand
+                            )
                         ),
                         follow(follower, toShoot1)
                 ),
-                intakeTransfer.intakeArmDownCommand,
-//                intakeTransfer.shootCommand,
-                follow(follower, toFlower2),
-                intakeTransfer.waitUntilFullCommand,
-                intakeTransfer.intakeArmSlightlyUpCommand,
-//                intakeTransfer.shootCommand,
+                intakeTransfer.fullAssistedShot,
                 parallel(
+                        follow(follower, toFlower2),
                         sequential(
-                                waitMs(1500),
+                                waitMs(400),
+                                intakeTransfer.intakeArmDownCommand
+                        )
+                ),
+                parallel(
+                        waitMs(1000),
+                        sequential(
+                                waitMs(100),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(300),
+                                instant(intakeTransfer::disableintake),
+                                waitMs(250),
+                                instant(intakeTransfer::reverseIntake),
+                                waitMs(10),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(100),
+                                instant(intakeTransfer::disableintake),
+                                waitMs(250),
+                                instant(intakeTransfer::activateIntake)
+                        )
+                ),
+                intakeTransfer.intakeArmSlightlyUpCommand,
+                parallel(
+                        follow(follower, toShoot2),
+                        sequential(
+                                waitMs(800),
                                 intakeTransfer.intakeArmUpCommand
-                        ),
-                        follow(follower, toPark)
-                )
+                        )
+                ),
+                parallel(
+                        waitMs(1000),
+                        repeat(sequential(
+                                instant(intakeTransfer::reverseIntake),
+                                waitMs(10),
+                                instant(intakeTransfer::activateIntake),
+                                waitMs(100)
+                        ), 3)
+                ),
+                intakeTransfer.fullAssistedShot,
+                intakeTransfer.intakeArmUpCommand,
+                follow(follower, toPark)
         );
     }
 
@@ -127,30 +189,39 @@ public class PreloadsGardenSidePlusSecondTip extends OpMode {
                     commonPoints.flowerPickupGarden)
                 .linear(commonPoints.startGardenShoot, commonPoints.flowerPickupGarden);
         toShoot1 = curve(commonPoints.flowerPickupGarden,
-                poseFactory.of(18, 102, 0),
+                poseFactory.of(41.26, 38.9, 0),
+                poseFactory.of(9.02, 128.15, 0),
                 commonPoints.frontHiveShotLoading)
                 .linear(commonPoints.flowerPickupGarden, commonPoints.frontHiveShotLoading);
         toFlower2 = curve(commonPoints.frontHiveShotLoading,
-                poseFactory.of(44, 103, 0),
+                poseFactory.of(53, 74, 0),
                 commonPoints.flowerPickupLoading)
                 .linear(commonPoints.frontHiveShotLoading, commonPoints.flowerPickupLoading);
-        toPark = line(commonPoints.flowerPickupLoading,
+        toShoot2 = line(commonPoints.flowerPickupLoading,
+                commonPoints.frontHiveShotLoading)
+                .linear(commonPoints.flowerPickupLoading, commonPoints.frontHiveShotLoading);
+        toPark = line(commonPoints.frontHiveShotLoading,
                 commonPoints.parkTowardsLoading)
-                .linear(commonPoints.flowerPickupLoading, commonPoints.parkTowardsLoading);
+                .linear(commonPoints.frontHiveShotLoading, commonPoints.parkTowardsLoading);
     }
 
     @Override
     public void start(){
         robot.startSequenceAuto();
         Scheduler.schedule(autoSequence);
-        launcher.setTargetSpeed(1620);
-        turret.setTurretAimOffset(-270);
     }
 
     @Override
     public void loop() {
         double dt = (System.currentTimeMillis() - prevTimeStamp) / 1000.0;
         prevTimeStamp = System.currentTimeMillis();
+
+        AimingCalculator.TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, follower.pose());
+        double turretAngle = aimingConfig.getTurretAngle();
+//        turret.setTurretAimOffset(turretAngle);
+        turret.setTurretAimOffset(-87);
+        double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
+        launcher.setTargetSpeed(launcherSpeed - 20);
 
         intakeTransfer.updateCurrentLimiting();
         intakeTransfer.updateBallCount();

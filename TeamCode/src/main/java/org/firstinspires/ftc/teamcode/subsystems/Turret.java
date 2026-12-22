@@ -20,7 +20,7 @@ public class Turret {
     private static final double CALIBRATING_POWER = 0.4;
     private static final double CALIBRATION_DELAY = 0.5; // Seconds
     private static final double CALIBRATION_MIN_VEL = 0.0001; // Deg per second
-    private static double ABSOLUTE_ENCODER_OFFSET = -104; // Degrees
+    private static double ABSOLUTE_ENCODER_OFFSET = -104 - 3 - 3; // Degrees
 
     private final CRServo powerServo1;
     private final CRServo powerServo2;
@@ -44,7 +44,7 @@ public class Turret {
 
         absoluteEncoder = hardwareMap.get(AnalogInput.class, "turretEncoder");
 
-        pidf = new TurretPIDF(0.011, 0, 0.0007, 0);
+        pidf = new TurretPIDF(0.011, 0.00005, 0.0008, 0);
     }
 
     /**
