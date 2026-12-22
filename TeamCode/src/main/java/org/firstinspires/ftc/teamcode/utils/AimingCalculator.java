@@ -86,9 +86,9 @@ public class AimingCalculator {
         return robotPose.plus(turretOffsetRotated);
     }
 
-    public static double getTargetDistance(TeamColor team, Pose robotPose) {
-        Pose targetPose = getTargetPose(team, robotPose);
-        return targetPose.distance(getTurretCenter(robotPose));
+    public static double getTargetDistance(TeamColor team, Pose turretCenter) {
+        Pose targetPose = getTargetPose(team, turretCenter);
+        return targetPose.distance(turretCenter);
     }
 
     /**

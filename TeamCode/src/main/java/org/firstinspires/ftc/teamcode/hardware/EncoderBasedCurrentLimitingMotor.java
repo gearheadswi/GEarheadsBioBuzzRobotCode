@@ -8,12 +8,19 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
  */
 public class EncoderBasedCurrentLimitingMotor {
     // 12V / Stall Current
+//    public static final double MOTOR_RESISTANCE = 12 / 9.2;
+//    // 12V - no load current * resistance / (5800rpm -> radians/sec)
+//    public static final double VOLTAGE_PER_RADIANS_PER_SECOND =
+//            (12 - 0.25 * MOTOR_RESISTANCE)
+//                    / (5800 * 2 * Math.PI / 60);
+//    public static final double TICKS_PER_REV = 28;
+//    public static final double MAX_VOLTAGE = 9;
     public static final double MOTOR_RESISTANCE = 12 / 9.2;
     // 12V - no load current * resistance / (5800rpm -> radians/sec)
     public static final double VOLTAGE_PER_RADIANS_PER_SECOND =
             (12 - 0.25 * MOTOR_RESISTANCE)
-                    / (5800 * 2 * Math.PI / 60);
-    public static final double TICKS_PER_REV = 28;
+                    / (312 * 2 * Math.PI / 60);
+    public static final double TICKS_PER_REV = 537;
     public static final double MAX_VOLTAGE = 9;
 
     private DcMotorEx motor;

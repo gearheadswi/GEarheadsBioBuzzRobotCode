@@ -12,6 +12,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.ShotParams;
 import org.firstinspires.ftc.teamcode.ValueStorage;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.CommonPoints;
 import org.firstinspires.ftc.teamcode.autonomous.tuning.Constants;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Brakes;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeTransfer;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
+import org.firstinspires.ftc.teamcode.utils.AimingCalculator;
 import org.firstinspires.ftc.teamcode.utils.TeamColor;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
@@ -105,14 +107,19 @@ public class PreloadsGardenSide extends OpMode {
     public void start(){
         robot.startSequenceAuto();
         Scheduler.schedule(autoSequence);
-        launcher.setTargetSpeed(1620);
-        turret.setTurretAimOffset(-90);
     }
 
     @Override
     public void loop() {
         double dt = (System.currentTimeMillis() - prevTimeStamp) / 1000.0;
         prevTimeStamp = System.currentTimeMillis();
+
+        AimingCalculator.TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, follower.pose());
+        double turretAngle = aimingConfig.getTurretAngle();
+//        turret.setTurretAimOffset(turretAngle);
+        turret.setTurretAimOffset(-85);
+        double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
+        launcher.setTargetSpeed(launcherSpeed - 30);
 
         intakeTransfer.updateCurrentLimiting();
         intakeTransfer.updateBallCount();

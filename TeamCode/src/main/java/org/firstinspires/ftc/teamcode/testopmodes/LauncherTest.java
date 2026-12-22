@@ -22,17 +22,17 @@ public class LauncherTest extends LinearOpMode {
         launchMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         launchMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
-                37,0,0,14
+                36,0,0,24
         ));
 
         IntakeTransfer intake = new IntakeTransfer(hardwareMap);
 
-        double launcherSpeed = 1700.0;//Manav was here
+        double launcherSpeed = 1070.0;//Manav was here
         double hoodAngle = 0.5;
 
         waitForStart();
-        intake.flapDown();
         intake.stopBallRelease();
+        intake.block();
         intake.activateIntake();
         while (opModeIsActive()) {
             if (gamepad1.dpadLeftWasPressed()) {
@@ -54,24 +54,8 @@ public class LauncherTest extends LinearOpMode {
                 intake.activateIntake();
             }
 
-            if (gamepad1.aWasPressed()) {
-                intake.flapUp();
-            }
-            if (gamepad1.bWasPressed()) {
-                intake.flapDown();
-            }
-            if (gamepad1.xWasPressed()) {
-                intake.stopBallRelease();
-            }
-            if (gamepad1.yWasPressed()) {
-                intake.startBallRelease();
-            }
-
             if (gamepad1.rightBumperWasPressed()) {
                 Scheduler.schedule(intake.fullAssistedShot);
-            }
-            if (gamepad1.leftBumperWasPressed()) {
-                Scheduler.schedule(intake.helpingShot);
             }
 
 //            hoodServo.setPosition(hoodAngle);
@@ -79,6 +63,7 @@ public class LauncherTest extends LinearOpMode {
             intake.updateCurrentLimiting();
 
             telemetry.addData("Launcher Speed: ", launcherSpeed);
+            telemetry.addData("Actual Launcher Speed: ", launchMotor1.getVelocity());
             // TODO: Figure scaling between angle and servo values
             telemetry.addData("Hood Angle: ", hoodAngle);
             telemetry.update();

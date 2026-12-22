@@ -13,28 +13,27 @@ import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.*;
 
 public class IntakeTransfer {
-    private static final double BLOCKER_CLOSED_POSITION = 0.37;
-    private static final double BLOCKER_OPEN_POSITION = 0.6;
-
     private static final double FLOWER_RAMP_DOWN_LEFT = 0.975;
     private static final double FLOWER_RAMP_DOWN_RIGHT = 0;
     private static final double FLOWER_RAMP_UP_LEFT = 0;
     private static final double FLOWER_RAMP_UP_RIGHT = 0.925;
+    private static final double FLOWER_RAMP_SLIGHTLY_UP_LEFT = 0.875;
+    private static final double FLOWER_RAMP_SLIGHTLY_UP_RIGHT = 0.1;
 
     private static final double FLAP_UP = 0.8;
-    private static final double FLAP_DOWN = 0.425;
+    private static final double FLAP_BLOCKER = 0.65;
+    private static final double FLAP_DOWN = 0.375;
 
     private static final double AUTO_SHOT_LENGTH = 3; // Seconds
-    private static final double AUTO_BALL_WAIT_TIMEOUT = 8; // Seconds
+    private static final double AUTO_BALL_WAIT_TIMEOUT = 2; // Seconds
 
     private static final double DIGITAL_THRESHOLD = 40; // CM-ish
-    private static final double MAX_CURRENT = 7.5;
+    private static final double MAX_CURRENT = 5.5;
     private static final double MAX_CURRENT_SHOOTING = 10;
 
     private DcMotorEx intakeMotor;
     private DcMotorEx transferMotor;
     private Servo flipperServo;
-    private Servo blockerServo;
     private Servo flowerServoLeft;
     private Servo flowerServoRight;
     private AnalogInput distanceSensor;
@@ -47,6 +46,8 @@ public class IntakeTransfer {
     private boolean shooting = false;
     private boolean on = false;
     private boolean reversed = false;
+    private boolean ramp_pickup = false;
+    private boolean limit_extra_current = false;
 
     /**
      * Initialize hardware for intake/transfer.
@@ -60,8 +61,6 @@ public class IntakeTransfer {
 
         transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
         transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        blockerServo = hardwareMap.get(Servo.class, "blocker");
 
         flowerServoLeft = hardwareMap.get(Servo.class, "leftRamp");
         flowerServoRight = hardwareMap.get(Servo.class, "rightRamp");
@@ -102,16 +101,22 @@ public class IntakeTransfer {
      * Updates the motor to achieve target current.
      */
     public void updateCurrentLimiting(){
-        double targetCurrent = 0;
+        double targetCurrentIntake = 0;
+        double targetCurrentTransfer = 0;
         if (on) {
             if (reversed) {
-                targetCurrent = -(shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT);
+                targetCurrentTransfer = -(shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT);
+                targetCurrentIntake = -((ramp_pickup) ? MAX_CURRENT_SHOOTING : MAX_CURRENT);
             } else {
-                targetCurrent = shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT;
+                targetCurrentTransfer = shooting ? MAX_CURRENT_SHOOTING : MAX_CURRENT;
+                targetCurrentIntake = (shooting) ? MAX_CURRENT_SHOOTING : MAX_CURRENT;
             }
         }
-        intakeCurrentLimiter.controlCurrent(Math.signum(targetCurrent) * 6); // TODO change when good robot
-        transferCurrentLimiter.controlCurrent(Math.signum(targetCurrent) * 6);
+        if (limit_extra_current) {
+            targetCurrentIntake = Math.min(2, targetCurrentIntake);
+        }
+        intakeCurrentLimiter.controlCurrent(targetCurrentIntake);
+        transferCurrentLimiter.controlCurrent(targetCurrentTransfer);
     }
 
     /**
@@ -155,7 +160,6 @@ public class IntakeTransfer {
      * Clears ball count
      */
     public void startBallRelease(){
-        blockerServo.setPosition(BLOCKER_OPEN_POSITION);
         ballCount = 0;
         shooting = true;
     }
@@ -164,7 +168,6 @@ public class IntakeTransfer {
      * Sets blocker servo to close and stops letting balls out
      */
     public void stopBallRelease(){
-        blockerServo.setPosition(BLOCKER_CLOSED_POSITION);
         shooting = false;
     }
 
@@ -172,16 +175,31 @@ public class IntakeTransfer {
      * Sets arm servos to up
      */
     public void flowerIntakeArmUp(){
-        flowerServoLeft.setPosition(FLOWER_RAMP_UP_LEFT);
         flowerServoRight.setPosition(FLOWER_RAMP_UP_RIGHT);
+        ramp_pickup = false;
+    }
+
+    /**
+     * Sets arm servos slightly up to not hit on flower
+     */
+    public void flowerIntakeArmSlightlyUp(){
+        flowerServoRight.setPosition(FLOWER_RAMP_SLIGHTLY_UP_RIGHT);
+        ramp_pickup = false;
     }
 
     /**
      * Sets arm servos down
      */
     public void flowerIntakeArmDown(){
-        flowerServoLeft.setPosition(FLOWER_RAMP_DOWN_LEFT);
         flowerServoRight.setPosition(FLOWER_RAMP_DOWN_RIGHT);
+        ramp_pickup = true;
+    }
+
+    public void limitCurrent(){
+        limit_extra_current = true;
+    }
+    public void unLimitCurrent(){
+        limit_extra_current = false;
     }
 
     public void flapUp(){
@@ -192,8 +210,8 @@ public class IntakeTransfer {
         flipperServo.setPosition(FLAP_DOWN);
     }
 
-    public void quarterFlap(){
-        flipperServo.setPosition((FLAP_UP - FLAP_DOWN) / 4 + FLAP_DOWN);
+    public void block(){
+        flipperServo.setPosition(FLAP_BLOCKER);
     }
 
     /**
@@ -212,6 +230,8 @@ public class IntakeTransfer {
 
     public Command intakeArmUpCommand = instant(this::flowerIntakeArmUp);
 
+    public Command intakeArmSlightlyUpCommand = instant(this::flowerIntakeArmSlightlyUp);
+
     public Command shootCommand = sequential(
             instant(this::startBallRelease),
             waitMs(AUTO_SHOT_LENGTH * 1000),
@@ -224,29 +244,16 @@ public class IntakeTransfer {
     );
 
     public Command flapCommand = sequential(
+            instant(this::flapDown),
+            waitMs(240),
             instant(this::flapUp),
-            waitMs(250),
-            instant(this::flapDown),
-            waitMs(350)
-    );
-
-    public Command halfFlapCommand = sequential(
-            instant(this::quarterFlap),
-            waitMs(250),
-            instant(this::flapDown),
-            waitMs(250)
+            waitMs(500)
     );
 
     public Command fullAssistedShot = sequential(
             instant(this::startBallRelease),
-            repeat(flapCommand, 4),
-            instant(this::stopBallRelease)
-    );
-
-    public Command helpingShot = sequential(
-            instant(this::startBallRelease),
-            repeat(halfFlapCommand, 3),
-            flapCommand,
+            repeat(flapCommand, 5),
+            instant(this::block),
             instant(this::stopBallRelease)
     );
 }

@@ -16,21 +16,22 @@ public class LauncherPIDFTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         DcMotorEx motor = hardwareMap.get(DcMotorEx.class, "launcher");
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         motor.setDirection(DcMotorSimple.Direction.REVERSE);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        double targetSpeed = 0;
-        double p = 37;
-        double f = 14;
+        double targetSpeed = 1000;
+        double p = 36;
+        double f = 24;
 
         waitForStart();
         while (opModeIsActive()) {
 
             if (gamepad1.aWasPressed()){
-                targetSpeed += 100;
+                targetSpeed += 10;
             }
             if (gamepad1.bWasPressed()){
-                targetSpeed -= 100;
+                targetSpeed -= 10;
             }
 
             if (gamepad1.dpadLeftWasPressed()){

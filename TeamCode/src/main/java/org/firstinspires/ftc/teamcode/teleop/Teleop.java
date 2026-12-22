@@ -47,9 +47,9 @@ public class Teleop extends OpMode {
             .of(7.1, 35.9, 270);
 
     private static final TheoreticalLaunchConfiguration DEFAULT_LAUNCH_CONFIG = new TheoreticalLaunchConfiguration(
-            -Math.PI / 2,
             0,
-            1620,
+            0,
+            1070,
             0
     );
     private Robot robot;
@@ -167,6 +167,15 @@ public class Teleop extends OpMode {
         }
 
 //        ManualDrive.driveOrHold(follower, powers);
+        if (gamepad1.dpad_down || gamepad2.dpad_down) {
+            double power = Math.sin(2 * Math.PI * System.currentTimeMillis() / 1000.0) / 3.0;
+            powers = ManualDrive.fieldCentric(
+                    power,
+                    0,
+                    0,
+                    follower.pose().heading() + ((team == TeamColor.BLUE) ? Math.PI : 0)
+            );
+        }
         follower.manual(powers);
 
         if (gamepad1.psWasPressed()){
@@ -178,6 +187,12 @@ public class Teleop extends OpMode {
             intakeTransfer.reverseIntake();
         } else if (gamepad2.leftTriggerWasReleased()){
             intakeTransfer.activateIntake();
+        }
+
+        if (gamepad1.leftTriggerWasPressed()) {
+            intakeTransfer.limitCurrent();
+        } else if(gamepad1.leftTriggerWasReleased()) {
+            intakeTransfer.unLimitCurrent();
         }
 
         if (gamepad2.bWasPressed()){
@@ -199,22 +214,16 @@ public class Teleop extends OpMode {
         }
         if (aimOverride){
             turret.setTurretAimOffset(DEFAULT_LAUNCH_CONFIG.getTurretAngle());
-            if (!gamepad2.right_trigger_pressed) {
-                launcher.setTargetSpeed(900);
-            } else {
-                launcher.setTargetSpeed(DEFAULT_LAUNCH_CONFIG.getLauncherVelocity());
-            }
+            launcher.setTargetSpeed(DEFAULT_LAUNCH_CONFIG.getLauncherVelocity());
         } else {
             TheoreticalLaunchConfiguration aimingConfig = AimingCalculator.aimAtTarget(team, robotPose);
             double turretAngle = aimingConfig.getTurretAngle();
             turret.setTurretAimOffset(turretAngle);
             double launcherSpeed = ShotParams.Velocity.forDistance(aimingConfig.getDistance());
-            if (!gamepad2.right_trigger_pressed) {
-                launcher.setTargetSpeed(900);
-            } else {
-                launcher.setTargetSpeed(launcherSpeed);
-            }
+//            double launcherSpeed = 1070;
+            launcher.setTargetSpeed(launcherSpeed - 30);
             telemetry.addData("Turret target", turretAngle);
+            telemetry.addData("Target Distance", aimingConfig.getDistance());
         }
 
         // RELOCALIZATION POINTS
