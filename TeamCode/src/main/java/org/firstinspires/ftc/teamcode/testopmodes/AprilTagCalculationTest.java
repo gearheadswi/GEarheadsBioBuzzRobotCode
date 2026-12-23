@@ -12,6 +12,11 @@ public class AprilTagCalculationTest {
         ZERO,
         NULL
     } // of AprilTag
+    enum TipState {
+        TIPPED,
+        UNTIPPED,
+        TIPPING
+    }
     private static final Map<Integer, Double> X_VALUES = Map.ofEntries(
         Map.entry(30, -6.241641),
         Map.entry(31, -9.991641),
@@ -34,6 +39,16 @@ public class AprilTagCalculationTest {
         final double LEVER_LENGTH_X = 14.269059; // inches
         final double LEVER_LENGTH_Y = 1.498168; // inches
         return LEVER_LENGTH_X * Math.cos(roll) + LEVER_LENGTH_Y * Math.sin(roll);
+    }
+    public static TipState getTippedState(double roll, int id) {
+        if(id == 0) return TipState.UNTIPPED; // the up side is facing us, let's shoot
+        else {
+            if(roll < 65) {
+                return TipState.TIPPED;
+            } else {
+                return TipState.TIPPING;
+            }
+        }
     }
     public static void main(String[] args) {
 
