@@ -127,7 +127,7 @@ public class AprilTagCalibrationY extends LinearOpMode {
                         Pose3D botpose = fr.getTargetPoseRobotSpace(); // already accounts for Limelight mounting via the dashboard config
                         telemetry.addData("Relative Location", botpose);
                         telemetry.addData("Orientation", botpose.getOrientation());
-                        double roll = botpose.getOrientation().getRoll(AngleUnit.DEGREES);
+                        double roll = botpose.getOrientation().getRoll(AngleUnit.RADIANS);
                         double yPos = botpose.getPosition().y;
                         double xPos = botpose.getPosition().x; // may need to change to z if the axis is off
                         double zPos = botpose.getPosition().z;
@@ -135,11 +135,15 @@ public class AprilTagCalibrationY extends LinearOpMode {
                         // Fulcrum is the origin! Increasing Y is going away from the fulcrum!
                         telemetry.addData("Roll: ", roll);
                         telemetry.addData("Y: ", yPos);
-                        final double LEVER_LENGTH = 0.308991;
-                        double tagYOffset = Math.cos(Math.toRadians(roll)) * LEVER_LENGTH;
+                        final double LEVER_LENGTH_X = 14.269059; // inches
+                        final double LEVER_LENGTH_Y = 1.498168; // inches
+                        double tagXOffset = LEVER_LENGTH_X * Math.cos(roll) + LEVER_LENGTH_Y * Math.sin(roll);
+                        double tagYOffset = LEVER_LENGTH_X * Math.sin(roll) - LEVER_LENGTH_Y * Math.cos(roll);
                         telemetry.addData("Raw x", mToIn(xPos));
                         telemetry.addData("Raw y", mToIn(yPos));
                         telemetry.addData("Raw z", mToIn(zPos));
+                        telemetry.addData("tag x offset", tagXOffset);
+                        telemetry.addData("tag y offset", tagYOffset);
                         /*telemetry.addData("Lever y offset", mToIn(tagYOffset));
                         telemetry.addData("Measured yPos", mToIn(yPos));
                         telemetry.addData("Actual y pos: ", mToIn(yPos + tagYOffset));*/
